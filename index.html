@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking System GUI & Testing Suite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f9fafb;
+            min-height: 100vh;
+            padding: 1.5rem;
+        }
+
+        .container {
+            max-width: 72rem;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: bold;
+            color: #111827;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-header svg {
+            width: 1.5rem;
+            height: 1.5rem;
+            color: #3b82f6;
+        }
+
+        .card-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .grid-cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .grid-cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        @media (min-width: 768px) {
+            .md-grid-cols-2 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .md-grid-cols-3 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .md-grid-cols-4 {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Form Elements */
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            font-size: 1rem;
+        }
+
+        input:read-only {
+            background-color: #f9fafb;
+        }
+
+        input:disabled {
+            background-color: #f3f4f6;
+            cursor: not-allowed;
+        }
+
+        input.font-semibold {
+            font-weight: 600;
+        }
+
+        /* Status Label */
+        .status-container {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            border: 2px solid;
+            font-weight: 600;
+        }
+
+        .status-verified {
+            background-color: #dcfce7;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .status-suspended {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-color: #fcd34d;
+        }
+
+        .status-closed {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .status-select {
+            width: auto;
+            font-size: 0.875rem;
+        }
+
+        /* Notification Box */
+        .notification {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            border: 1px solid;
+            margin-bottom: 1rem;
+        }
+
+        .notification svg {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        .notification.success {
+            background-color: #f0fdf4;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        .notification.error {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+
+        .notification.info {
+            background-color: #eff6ff;
+            color: #1e40af;
+            border-color: #93c5fd;
+        }
+
+        .notification.hidden {
+            display: none;
+        }
+
+        /* Buttons */
+        button {
+            padding: 0.75rem 1rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-deposit {
+            background-color: #16a34a;
+            color: white;
+        }
+
+        .btn-deposit:hover:not(:disabled) {
+            background-color: #15803d;
+        }
+
+        .btn-withdraw {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-withdraw:hover:not(:disabled) {
+            background-color: #2563eb;
+        }
+
+        .btn-transfer {
+            background-color: #9333ea;
+            color: white;
+        }
+
+        .btn-transfer:hover:not(:disabled) {
+            background-color: #7e22ce;
+        }
+
+        .btn-view {
+            background-color: #6b7280;
+            color: white;
+        }
+
+        .btn-view:hover:not(:disabled) {
+            background-color: #4b5563;
+        }
+
+        .btn-run-tests {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-run-tests:hover {
+            background-color: #2563eb;
+        }
+
+        button:disabled {
+            background-color: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        /* Info Box */
+        .info-box {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 0.5rem;
+            padding: 1rem;
+        }
+
+        .info-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-header svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            color: #3b82f6;
+        }
+
+        .info-header h3 {
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+
+        .info-content {
+            font-size: 0.875rem;
+            color: #1e40af;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            width: 90%;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #6b7280;
+            cursor: pointer;
+            padding: 0;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            color: #111827;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .statement-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .statement-header h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .statement-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .statement-info-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+        }
+
+        .statement-info-label {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            margin-bottom: 0.25rem;
+        }
+
+        .statement-info-value {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .transactions-section h4 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #111827;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .transaction-item:hover {
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .transaction-details {
+            flex: 1;
+        }
+
+        .transaction-type {
+            font-weight: 600;
+            font-size: 1rem;
+            color: #111827;
+            margin-bottom: 0.25rem;
+        }
+
+        .transaction-date {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .transaction-amount {
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        .transaction-amount.positive {
+            color: #16a34a;
+        }
+
+        .transaction-amount.negative {
+            color: #dc2626;
+        }
+
+        .transaction-balance {
+            font-size: 0.75rem;
+            color: #6b7280;
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+
+        .no-transactions {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .no-transactions svg {
+            width: 4rem;
+            height: 4rem;
+            margin: 0 auto 1rem;
+            opacity: 0.5;
+        }
+
+        .statement-summary {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin-bottom: 0.25rem;
+        }
+
+        .summary-value {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+        }
+
+        /* Violation Styles */
+        .violation-alert {
+            background-color: #fef2f2;
+            border: 2px solid #fca5a5;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .violation-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .violation-header svg {
+            width: 1.5rem;
+            height: 1.5rem;
+            color: #dc2626;
+        }
+
+        .violation-header h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #991b1b;
+        }
+
+        .violation-content {
+            color: #7f1d1d;
+            margin-bottom: 1rem;
+        }
+
+        .violation-list {
+            list-style: disc;
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+            color: #991b1b;
+        }
+
+        .violation-list li {
+            margin-bottom: 0.25rem;
+        }
+
+        .btn-appeal {
+            background-color: #dc2626;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-appeal:hover {
+            background-color: #b91c1c;
+        }
+
+        .appeal-form {
+            margin-top: 1rem;
+        }
+
+        .appeal-form textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            font-family: inherit;
+            min-height: 100px;
+            margin-bottom: 1rem;
+        }
+
+        .btn-submit-appeal {
+            background-color: #16a34a;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+        }
+
+        .btn-submit-appeal:hover {
+            background-color: #15803d;
+        }
+
+        .btn-cancel-appeal {
+            background-color: #6b7280;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.25rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-cancel-appeal:hover {
+            background-color: #4b5563;
+        }
+
+        .violation-warning {
+            background-color: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            color: #92400e;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .violation-warning svg {
+            width: 1.25rem;
+            height: 1.25rem;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Banking System Dashboard</h1>
+
+        <!-- Dashboard Content -->
+        <div id="gui-tab" class="tab-content">
+            <!-- Account Information Card -->
+            <div class="card">
+                <div class="card-header">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                    <h2>Client Dashboard</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md-grid-cols-3">
+                    <div>
+                        <label>Client Name</label>
+                        <input type="text" id="clientName" value="John Doe" disabled>
+                    </div>
+                    <div>
+                        <label>Account Number</label>
+                        <input type="text" id="accountNumber" value="ACC-001234" disabled>
+                    </div>
+                    <div>
+                        <label>Balance</label>
+                        <input type="text" id="balance" value="$1000.00" disabled class="font-semibold">
+                    </div>
+                </div>
+
+                <!-- Status Label -->
+                <div style="margin-top: 1rem;">
+                    <label>Account Status</label>
+                    <div class="status-container">
+                        <span id="statusBadge" class="status-badge status-verified">Verified</span>
+                        <select id="statusSelect" class="status-select" onchange="changeAccountStatus()">
+                            <option value="Open">Open</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Notification Box -->
+                <div id="notification" class="notification hidden">
+                    <svg id="notificationIcon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="notificationText"></span>
+                </div>
+
+                <!-- Violation Alert -->
+                <div id="violationAlert" class="violation-alert hidden">
+                    <div class="violation-header">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                        </svg>
+                        <h3>Account Suspended</h3>
+                    </div>
+                    <div class="violation-content">
+                        <p><strong>Your account has been suspended due to the following violations:</strong></p>
+                        <ul id="violationList" class="violation-list"></ul>
+                        <p>To restore your account to verified status, please submit an appeal explaining the circumstances.</p>
+                    </div>
+                    <div id="appealSection">
+                        <button class="btn-appeal" onclick="showAppealForm()">Submit Appeal</button>
+                        <div id="appealForm" class="appeal-form hidden">
+                            <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #991b1b;">
+                                Explain why your account should be reinstated:
+                            </label>
+                            <textarea id="appealText" placeholder="Please provide details about your recent activity and why you believe your account should be verified again..."></textarea>
+                            <button class="btn-submit-appeal" onclick="submitAppeal()">Submit Appeal</button>
+                            <button class="btn-cancel-appeal" onclick="hideAppealForm()">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Violation Warning -->
+                <div id="violationWarning" class="violation-warning hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <span id="violationWarningText"></span>
+                </div>
+            </div>
+
+            <!-- Transaction Actions Card -->
+            <div class="card">
+                <div class="card-header">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+                    <h2>Transactions</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md-grid-cols-2">
+                    <div>
+                        <label>Transaction Amount</label>
+                        <input type="number" id="transactionAmount" placeholder="Enter amount">
+                    </div>
+                    <div>
+                        <label>Transfer To (Account)</label>
+                        <input type="text" id="transferTo" placeholder="Enter account number">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="grid grid-cols-2 md-grid-cols-4">
+                    <button id="depositBtn" class="btn-deposit" onclick="handleDeposit()">Deposit</button>
+                    <button id="withdrawBtn" class="btn-withdraw" onclick="handleWithdraw()">Withdraw</button>
+                    <button id="transferBtn" class="btn-transfer" onclick="handleTransfer()">Transfer</button>
+                    <button id="viewBtn" class="btn-view" onclick="handleViewStatement()">View Statement</button>
+                </div>
+            </div>
+
+            <!-- State Information -->
+            <div class="info-box">
+                <div class="info-header">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <h3>State-Based Behavior</h3>
+                </div>
+                <div class="info-content" id="stateInfo">
+                    <p>✓ All operations available: Deposit, Withdraw, Transfer, View Statement</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statement Modal -->
+    <div id="statementModal" class="modal-overlay hidden" onclick="closeStatementModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Account Statement</h2>
+                <button class="modal-close" onclick="closeStatementModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="statement-header">
+                    <h3>Banking Statement</h3>
+                    <div class="statement-info">
+                        <div class="statement-info-item">
+                            <div class="statement-info-label">Account Holder</div>
+                            <div class="statement-info-value" id="statementClientName">John Doe</div>
+                        </div>
+                        <div class="statement-info-item">
+                            <div class="statement-info-label">Account Number</div>
+                            <div class="statement-info-value" id="statementAccountNumber">ACC-001234</div>
+                        </div>
+                        <div class="statement-info-item">
+                            <div class="statement-info-label">Current Balance</div>
+                            <div class="statement-info-value" id="statementBalance">$1,000.00</div>
+                        </div>
+                        <div class="statement-info-item">
+                            <div class="statement-info-label">Statement Date</div>
+                            <div class="statement-info-value" id="statementDate"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="statement-summary">
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <div class="summary-label">Total Deposits</div>
+                            <div class="summary-value" style="color: #16a34a;" id="totalDeposits">$0.00</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Total Withdrawals</div>
+                            <div class="summary-value" style="color: #dc2626;" id="totalWithdrawals">$0.00</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Total Transfers</div>
+                            <div class="summary-value" style="color: #9333ea;" id="totalTransfers">$0.00</div>
+                        </div>
+                        <div class="summary-item">
+                            <div class="summary-label">Transactions</div>
+                            <div class="summary-value" id="totalTransactions">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transactions-section">
+                    <h4>Transaction History</h4>
+                    <div id="transactionsList">
+                        <div class="no-transactions">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                            </svg>
+                            <p>No transactions yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Base URL - change this if server is on different port
+        const API_BASE = '';  // Empty for same origin, or 'http://localhost:8080' for different origin
+
+        // State variables
+        let accountStatus = 'Verified'; // Can be 'Verified' or 'Suspended'
+        let isClosed = false; // Separate flag for closed status
+        let balance = 1000.00;
+        let notificationTimeout;
+        let transactionHistory = [];
+        let initialBalance = 1000.00;
+        let previousStatus = 'Verified'; // Track status before closing or suspending
+        
+        // Violation tracking
+        let failedTransactions = 0;
+        let recentTransactions = [];
+        let violations = [];
+        const MAX_FAILED_ATTEMPTS = 3;
+        const MAX_TRANSACTIONS_PER_MINUTE = 5;
+        const TRANSACTION_TIME_WINDOW = 60000; // 1 minute in milliseconds
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Fetch initial account data from backend
+            fetchAccountData();
+
+            // Add initial balance as starting transaction
+            transactionHistory.push({
+                type: 'Opening Balance',
+                amount: initialBalance,
+                balance: initialBalance,
+                date: new Date(),
+                description: 'Account opening balance'
+            });
+        });
+
+        // Fetch account data from backend
+        async function fetchAccountData() {
+            try {
+                const response = await fetch(API_BASE + '/api/account');
+                if (response.ok) {
+                    const data = await response.json();
+                    balance = data.balance;
+                    initialBalance = balance;
+                    accountStatus = data.status;
+                    isClosed = (data.status === 'Closed');
+
+                    // Update UI
+                    document.getElementById('clientName').value = data.clientName;
+                    document.getElementById('accountNumber').value = data.accountNumber;
+                    updateBalance();
+                    updateStatusBadge();
+                    updateButtonStates();
+                    updateStateInfo();
+
+                    console.log('Backend connected: Account data loaded');
+                }
+            } catch (error) {
+                console.log('Backend not available, using local state');
+                updateButtonStates();
+                updateStateInfo();
+            }
+        }
+
+        // Update status badge based on current status
+        function updateStatusBadge() {
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = accountStatus;
+            badge.className = 'status-badge';
+
+            if (isClosed || accountStatus === 'Closed') {
+                badge.classList.add('status-closed');
+                badge.textContent = 'Closed';
+            } else if (accountStatus === 'Suspended') {
+                badge.classList.add('status-suspended');
+            } else {
+                badge.classList.add('status-verified');
+            }
+        }
+
+        // Track successful transaction
+        function trackSuccessfulTransaction() {
+            const now = Date.now();
+            recentTransactions.push(now);
+            
+            // Remove transactions older than the time window
+            recentTransactions = recentTransactions.filter(time => now - time < TRANSACTION_TIME_WINDOW);
+            
+            // Check for suspicious activity
+            if (recentTransactions.length > MAX_TRANSACTIONS_PER_MINUTE) {
+                addViolation('Suspicious Activity', `More than ${MAX_TRANSACTIONS_PER_MINUTE} transactions in 1 minute detected`);
+                suspendAccount();
+            }
+            
+            // Reset failed transaction count on successful transaction
+            failedTransactions = 0;
+        }
+
+        // Track failed transaction
+        function trackFailedTransaction(reason) {
+            failedTransactions++;
+            
+            // Show warning
+            if (failedTransactions === MAX_FAILED_ATTEMPTS - 1) {
+                showViolationWarning(`Warning: ${failedTransactions} failed transaction attempts. One more failure will suspend your account.`);
+            }
+            
+            // Suspend after max failures
+            if (failedTransactions >= MAX_FAILED_ATTEMPTS) {
+                addViolation('Multiple Failed Transactions', `${failedTransactions} consecutive failed transaction attempts`);
+                suspendAccount();
+            }
+        }
+
+        // Add violation
+        function addViolation(type, description) {
+            violations.push({
+                type: type,
+                description: description,
+                date: new Date()
+            });
+        }
+
+        // Suspend account
+        function suspendAccount() {
+            // Save current status if not already suspended
+            if (accountStatus !== 'Suspended') {
+                previousStatus = accountStatus;
+            }
+            
+            accountStatus = 'Suspended';
+            
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = 'Suspended';
+            badge.className = 'status-badge status-suspended';
+            
+            updateButtonStates();
+            updateStateInfo();
+            showViolationAlert();
+        }
+
+        // Show violation alert
+        function showViolationAlert() {
+            const alert = document.getElementById('violationAlert');
+            const list = document.getElementById('violationList');
+            
+            list.innerHTML = violations.map(v => {
+                const dateStr = v.date.toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                return `<li><strong>${v.type}:</strong> ${v.description} (${dateStr})</li>`;
+            }).join('');
+            
+            alert.classList.remove('hidden');
+        }
+
+        // Show violation warning
+        function showViolationWarning(message) {
+            const warning = document.getElementById('violationWarning');
+            const warningText = document.getElementById('violationWarningText');
+            
+            warningText.textContent = message;
+            warning.classList.remove('hidden');
+            
+            setTimeout(() => {
+                warning.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Show appeal form
+        function showAppealForm() {
+            document.getElementById('appealForm').classList.remove('hidden');
+        }
+
+        // Hide appeal form
+        function hideAppealForm() {
+            document.getElementById('appealForm').classList.add('hidden');
+            document.getElementById('appealText').value = '';
+        }
+
+        // Submit appeal
+        async function submitAppeal() {
+            const appealText = document.getElementById('appealText').value.trim();
+            
+            if (!appealText) {
+                showNotification('error', 'Please provide an explanation for your appeal');
+                return;
+            }
+            
+            // Restore to Verified status (appeals always result in verified status)
+            try {
+                // Try backend first
+                const response = await fetch(API_BASE + '/api/status', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: 'Verified' })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        accountStatus = data.status;
+                        balance = data.balance;
+                        updateBalance();
+                    }
+                }
+            } catch (error) {
+                console.log('Backend not available, using local state');
+            }
+
+            accountStatus = 'Verified';
+            previousStatus = 'Verified'; // Update previousStatus too
+            
+            const badge = document.getElementById('statusBadge');
+            badge.textContent = 'Verified';
+            badge.className = 'status-badge status-verified';
+            
+            // Clear violations
+            violations = [];
+            failedTransactions = 0;
+            recentTransactions = [];
+            
+            // Hide violation alert
+            document.getElementById('violationAlert').classList.add('hidden');
+            hideAppealForm();
+            
+            updateButtonStates();
+            updateStateInfo();
+            
+            showNotification('success', 'Appeal approved! Your account has been restored to Verified status.');
+            
+            // Add to transaction history
+            transactionHistory.push({
+                type: 'Account Restored',
+                amount: 0,
+                balance: balance,
+                date: new Date(),
+                description: 'Account appeal approved and restored to Verified status'
+            });
+        }
+
+        // Change account status
+        async function changeAccountStatus() {
+            const dropdownValue = document.getElementById('statusSelect').value;
+            
+            if (dropdownValue === 'Closed') {
+                // Closing the account - save current status (Verified or Suspended)
+                if (!isClosed) {
+                    previousStatus = accountStatus; // Save current status before closing
+
+                    try {
+                        // Try backend first
+                        const response = await fetch(API_BASE + '/api/status', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: 'Closed' })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.success) {
+                                accountStatus = data.status;
+                                balance = data.balance;
+                            }
+                        }
+                    } catch (error) {
+                        console.log('Backend not available, using local state');
+                    }
+
+                    isClosed = true;
+                    
+                    const badge = document.getElementById('statusBadge');
+                    badge.textContent = 'Closed';
+                    badge.className = 'status-badge status-closed';
+                    
+                    // Hide violation alert when closing account
+                    document.getElementById('violationAlert').classList.add('hidden');
+                    
+                    updateButtonStates();
+                    updateStateInfo();
+                    showNotification('info', 'Account has been closed');
+                }
+            } else if (dropdownValue === 'Open') {
+                // Opening the account - restore to previous status
+                if (isClosed) {
+                    isClosed = false;
+                    accountStatus = previousStatus; // Restore to what it was before closing
+                    
+                    try {
+                        // Try backend first
+                        const response = await fetch(API_BASE + '/api/status', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: previousStatus })
+                        });
+
+                        if (response.ok) {
+                            const data = await response.json();
+                            if (data.success) {
+                                accountStatus = data.status;
+                                balance = data.balance;
+                                updateBalance();
+                            }
+                        }
+                    } catch (error) {
+                        console.log('Backend not available, using local state');
+                    }
+
+                    const badge = document.getElementById('statusBadge');
+                    badge.textContent = accountStatus;
+                    badge.className = 'status-badge';
+                    
+                    if (accountStatus === 'Verified') {
+                        badge.classList.add('status-verified');
+                    } else if (accountStatus === 'Suspended') {
+                        badge.classList.add('status-suspended');
+                        // Show violation alert again if it was suspended
+                        if (violations.length > 0) {
+                            showViolationAlert();
+                        }
+                    }
+                    
+                    updateButtonStates();
+                    updateStateInfo();
+                    showNotification('info', `Account reopened with ${accountStatus} status`);
+                }
+            }
+        }
+
+        // Update button states based on account status
+        function updateButtonStates() {
+            const depositBtn = document.getElementById('depositBtn');
+            const withdrawBtn = document.getElementById('withdrawBtn');
+            const transferBtn = document.getElementById('transferBtn');
+            const transferInput = document.getElementById('transferTo');
+
+            if (isClosed) {
+                // Closed accounts cannot do any transactions
+                depositBtn.disabled = true;
+                withdrawBtn.disabled = true;
+                transferBtn.disabled = true;
+                transferInput.disabled = true;
+            } else if (accountStatus === 'Suspended') {
+                // Suspended accounts can only deposit and view
+                depositBtn.disabled = false;
+                withdrawBtn.disabled = true;
+                transferBtn.disabled = true;
+                transferInput.disabled = true;
+            } else {
+                // Verified accounts can do everything
+                depositBtn.disabled = false;
+                withdrawBtn.disabled = false;
+                transferBtn.disabled = false;
+                transferInput.disabled = false;
+            }
+        }
+
+        // Update state information
+        function updateStateInfo() {
+            const stateInfo = document.getElementById('stateInfo');
+            if (isClosed) {
+                stateInfo.innerHTML = '<p>✗ Account closed: Only View Statement available. All transactions disabled.</p>';
+            } else if (accountStatus === 'Verified') {
+                stateInfo.innerHTML = '<p>✓ All operations available: Deposit, Withdraw, Transfer, View Statement</p>';
+            } else if (accountStatus === 'Suspended') {
+                stateInfo.innerHTML = '<p>⚠ Limited access: Deposit and View Statement available. Withdraw and Transfer disabled.</p>';
+            }
+        }
+
+        // Show notification
+        function showNotification(type, message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            const notificationIcon = document.getElementById('notificationIcon');
+
+            notificationText.textContent = message;
+            notification.className = 'notification ' + type;
+
+            // Update icon
+            if (type === 'success') {
+                notificationIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>';
+            } else if (type === 'error') {
+                notificationIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>';
+            } else {
+                notificationIcon.innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
+            }
+
+            notification.classList.remove('hidden');
+
+            // Clear previous timeout
+            if (notificationTimeout) {
+                clearTimeout(notificationTimeout);
+            }
+
+            // Auto-hide after 3 seconds
+            notificationTimeout = setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Update balance display
+        function updateBalance() {
+            document.getElementById('balance').value = '$' + balance.toFixed(2);
+        }
+
+        // Handle deposit
+        async function handleDeposit() {
+            const amount = parseFloat(document.getElementById('transactionAmount').value);
+            
+            if (isNaN(amount)) {
+                showNotification('error', 'Invalid amount entered');
+                trackFailedTransaction('Invalid amount');
+                return;
+            }
+            if (isClosed) {
+                showNotification('error', 'Cannot deposit to closed account');
+                trackFailedTransaction('Account closed');
+                return;
+            }
+            if (amount <= 0) {
+                showNotification('error', 'Amount must be positive');
+                trackFailedTransaction('Negative amount');
+                return;
+            }
+
+            try {
+                // Try backend first
+                const response = await fetch(API_BASE + '/api/deposit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: amount })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        balance = data.newBalance;
+                        accountStatus = data.status;
+                        updateBalance();
+                        showNotification('success', data.message);
+
+                        // Add to transaction history
+                        transactionHistory.push({
+                            type: 'Deposit',
+                            amount: amount,
+                            balance: balance,
+                            date: new Date(),
+                            description: `Deposit of $${amount.toFixed(2)}`
+                        });
+
+                        trackSuccessfulTransaction();
+                        document.getElementById('transactionAmount').value = '';
+                    } else {
+                        showNotification('error', data.message);
+                        trackFailedTransaction(data.message);
+                    }
+                    return;
+                }
+            } catch (error) {
+                console.log('Backend not available, using local state');
+            }
+
+            // Fallback to local state
+            balance += amount;
+            
+            // Add to transaction history
+            transactionHistory.push({
+                type: 'Deposit',
+                amount: amount,
+                balance: balance,
+                date: new Date(),
+                description: `Deposit of $${amount.toFixed(2)}`
+            });
+            
+            // Track successful transaction
+            trackSuccessfulTransaction();
+            
+            updateBalance();
+            showNotification('success', `Deposited $${amount.toFixed(2)} successfully`);
+            document.getElementById('transactionAmount').value = '';
+        }
+
+        // Handle withdraw
+        async function handleWithdraw() {
+            const amount = parseFloat(document.getElementById('transactionAmount').value);
+            
+            if (isNaN(amount)) {
+                showNotification('error', 'Invalid amount entered');
+                trackFailedTransaction('Invalid amount');
+                return;
+            }
+            if (isClosed) {
+                showNotification('error', 'Cannot withdraw from closed account');
+                trackFailedTransaction('Account closed');
+                return;
+            }
+            if (accountStatus === 'Suspended') {
+                showNotification('error', 'Cannot withdraw from suspended account');
+                trackFailedTransaction('Account suspended');
+                return;
+            }
+            if (amount > balance) {
+                showNotification('error', 'Insufficient funds');
+                trackFailedTransaction('Insufficient funds');
+                return;
+            }
+            if (amount <= 0) {
+                showNotification('error', 'Amount must be positive');
+                trackFailedTransaction('Negative amount');
+                return;
+            }
+
+            try {
+                // Try backend first
+                const response = await fetch(API_BASE + '/api/withdraw', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: amount })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        balance = data.newBalance;
+                        accountStatus = data.status;
+                        updateBalance();
+                        showNotification('success', data.message);
+
+                        // Add to transaction history
+                        transactionHistory.push({
+                            type: 'Withdrawal',
+                            amount: -amount,
+                            balance: balance,
+                            date: new Date(),
+                            description: `Withdrawal of $${amount.toFixed(2)}`
+                        });
+
+                        trackSuccessfulTransaction();
+                        document.getElementById('transactionAmount').value = '';
+                    } else {
+                        showNotification('error', data.message);
+                        trackFailedTransaction(data.message);
+                    }
+                    return;
+                }
+            } catch (error) {
+                console.log('Backend not available, using local state');
+            }
+
+            // Fallback to local state
+            balance -= amount;
+            
+            // Add to transaction history
+            transactionHistory.push({
+                type: 'Withdrawal',
+                amount: -amount,
+                balance: balance,
+                date: new Date(),
+                description: `Withdrawal of $${amount.toFixed(2)}`
+            });
+            
+            // Track successful transaction
+            trackSuccessfulTransaction();
+            
+            updateBalance();
+            showNotification('success', `Withdrew $${amount.toFixed(2)} successfully`);
+            document.getElementById('transactionAmount').value = '';
+        }
+
+        // Handle transfer
+        async function handleTransfer() {
+            const amount = parseFloat(document.getElementById('transactionAmount').value);
+            const transferTo = document.getElementById('transferTo').value;
+            
+            if (isNaN(amount) || !transferTo) {
+                showNotification('error', 'Invalid transfer details');
+                trackFailedTransaction('Invalid transfer details');
+                return;
+            }
+            if (isClosed) {
+                showNotification('error', 'Cannot transfer from closed account');
+                trackFailedTransaction('Account closed');
+                return;
+            }
+            if (accountStatus === 'Suspended') {
+                showNotification('error', 'Cannot transfer from suspended account');
+                trackFailedTransaction('Account suspended');
+                return;
+            }
+            if (amount > balance) {
+                showNotification('error', 'Insufficient funds for transfer');
+                trackFailedTransaction('Insufficient funds');
+                return;
+            }
+            if (amount <= 0) {
+                showNotification('error', 'Transfer amount must be positive');
+                trackFailedTransaction('Negative amount');
+                return;
+            }
+
+            try {
+                // Try backend first
+                const response = await fetch(API_BASE + '/api/transfer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ amount: amount, recipient: transferTo })
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        balance = data.newBalance;
+                        accountStatus = data.status;
+                        updateBalance();
+                        showNotification('success', data.message);
+
+                        // Add to transaction history
+                        transactionHistory.push({
+                            type: 'Transfer',
+                            amount: -amount,
+                            balance: balance,
+                            date: new Date(),
+                            description: `Transfer of $${amount.toFixed(2)} to ${transferTo}`,
+                            recipient: transferTo
+                        });
+
+                        trackSuccessfulTransaction();
+                        document.getElementById('transactionAmount').value = '';
+                        document.getElementById('transferTo').value = '';
+                    } else {
+                        showNotification('error', data.message);
+                        trackFailedTransaction(data.message);
+                    }
+                    return;
+                }
+            } catch (error) {
+                console.log('Backend not available, using local state');
+            }
+
+            // Fallback to local state
+            balance -= amount;
+            
+            // Add to transaction history
+            transactionHistory.push({
+                type: 'Transfer',
+                amount: -amount,
+                balance: balance,
+                date: new Date(),
+                description: `Transfer of $${amount.toFixed(2)} to ${transferTo}`,
+                recipient: transferTo
+            });
+            
+            // Track successful transaction
+            trackSuccessfulTransaction();
+            
+            updateBalance();
+            showNotification('success', `Transferred $${amount.toFixed(2)} to ${transferTo}`);
+            document.getElementById('transactionAmount').value = '';
+            document.getElementById('transferTo').value = '';
+        }
+
+        // Handle view statement
+        function handleViewStatement() {
+            openStatementModal();
+        }
+
+        // Open statement modal
+        function openStatementModal() {
+            const modal = document.getElementById('statementModal');
+            
+            // Update statement header info
+            document.getElementById('statementClientName').textContent = document.getElementById('clientName').value;
+            document.getElementById('statementAccountNumber').textContent = document.getElementById('accountNumber').value;
+            document.getElementById('statementBalance').textContent = '$' + balance.toFixed(2);
+            
+            // Set statement date
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.getElementById('statementDate').textContent = dateStr;
+            
+            // Calculate summary statistics
+            let totalDeposits = 0;
+            let totalWithdrawals = 0;
+            let totalTransfers = 0;
+            
+            transactionHistory.forEach(transaction => {
+                if (transaction.type === 'Deposit') {
+                    totalDeposits += transaction.amount;
+                } else if (transaction.type === 'Withdrawal') {
+                    totalWithdrawals += Math.abs(transaction.amount);
+                } else if (transaction.type === 'Transfer') {
+                    totalTransfers += Math.abs(transaction.amount);
+                }
+            });
+            
+            document.getElementById('totalDeposits').textContent = '$' + totalDeposits.toFixed(2);
+            document.getElementById('totalWithdrawals').textContent = '$' + totalWithdrawals.toFixed(2);
+            document.getElementById('totalTransfers').textContent = '$' + totalTransfers.toFixed(2);
+            document.getElementById('totalTransactions').textContent = transactionHistory.length;
+            
+            // Display transaction history
+            displayTransactionHistory();
+            
+            // Show modal
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden'; // Prevent scrolling
+        }
+
+        // Close statement modal
+        function closeStatementModal(event) {
+            if (event && event.target !== event.currentTarget) return;
+            
+            const modal = document.getElementById('statementModal');
+            modal.classList.add('hidden');
+            document.body.style.overflow = ''; // Re-enable scrolling
+        }
+
+        // Display transaction history
+        function displayTransactionHistory() {
+            const transactionsList = document.getElementById('transactionsList');
+            
+            if (transactionHistory.length === 0) {
+                transactionsList.innerHTML = `
+                    <div class="no-transactions">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"/><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"/><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"/>
+                        </svg>
+                        <p>No transactions yet</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Sort transactions by date (newest first)
+            const sortedTransactions = [...transactionHistory].reverse();
+            
+            transactionsList.innerHTML = sortedTransactions.map(transaction => {
+                const dateStr = transaction.date.toLocaleString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const amountClass = transaction.amount >= 0 ? 'positive' : 'negative';
+                const amountSign = transaction.amount >= 0 ? '+' : '';
+                
+                return `
+                    <div class="transaction-item">
+                        <div class="transaction-details">
+                            <div class="transaction-type">${transaction.type}</div>
+                            <div class="transaction-date">${dateStr}</div>
+                            ${transaction.description ? `<div class="transaction-date">${transaction.description}</div>` : ''}
+                        </div>
+                        <div>
+                            <div class="transaction-amount ${amountClass}">
+                                ${amountSign}$${Math.abs(transaction.amount).toFixed(2)}
+                            </div>
+                            <div class="transaction-balance">
+                                Balance: $${transaction.balance.toFixed(2)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Close modal when pressing Escape key
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeStatementModal();
+            }
+        });
+    </script>
+</body>
+</html>
